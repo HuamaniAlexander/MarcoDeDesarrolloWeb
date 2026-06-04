@@ -201,10 +201,22 @@ async function vaciarCarrito() {
   actualizarBadge(0);
 }
 
-// ── Confirmar pedido (placeholder) ───────────────────────────────
-function confirmarPedido() {
-  mostrarToast('¡Pedido confirmado! Nos pondremos en contacto.', 'success');
-  setTimeout(() => vaciarCarrito(), 2000);
+async function confirmarPedido() {
+    const res = await fetch('/carrito/confirmar', { method: 'POST' });
+    const data = await res.json();
+
+    if (res.ok) {
+        // Mostrar mensaje con número de pedido y total
+        mostrarToast(
+            `✅ Pedido #${data.ventaId} confirmado — Total: S/ ${data.total.toFixed(2)}`,
+            'success'
+        );
+        // Limpiar pantalla del carrito
+        renderCarrito([], 0);
+        actualizarBadge(0);
+    } else {
+        mostrarToast(data.error || 'Error al confirmar', 'error');
+    }
 }
 
 // Cargar badge al entrar a la página
