@@ -35,6 +35,7 @@ public class UsuarioService {
         usuario.setCorreo(form.getCorreo());
         // Guardamos la contraseña encriptada con BCrypt
         usuario.setPassword(passwordEncoder.encode(form.getPassword()));
+        usuario.setRol("CLIENTE");
 
         return usuarioRepository.save(usuario);
     }

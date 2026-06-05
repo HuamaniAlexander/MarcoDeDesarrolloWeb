@@ -23,4 +23,7 @@ public class ReservaService {
     public List<Reserva> listar() {
         return reservaRepository.findAll();
     }
+    public void eliminar(Integer id) {
+    reservaRepository.deleteById(id);
+}
 }

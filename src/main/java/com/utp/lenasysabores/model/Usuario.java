@@ -1,9 +1,15 @@
 package com.utp.lenasysabores.model;
 
 import jakarta.persistence.*;
+import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "usuarios")
+@Getter
+@Setter
+@NoArgsConstructor 
 public class Usuario {
 
     @Id
@@ -19,19 +25,6 @@ public class Usuario {
     @Column(nullable = false)
     private String password;
 
-    // Constructor vacío requerido por JPA
-    public Usuario() {}
-
-    // Getters y Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
-
-    public String getCorreo() { return correo; }
-    public void setCorreo(String correo) { this.correo = correo; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
+    @Column(nullable = false, length = 20)
+    private String rol;
 }

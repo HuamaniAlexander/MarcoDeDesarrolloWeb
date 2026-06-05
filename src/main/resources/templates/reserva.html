@@ -127,11 +127,11 @@
     </div>
   </div>
 
-  <div class="mt-5" th:if="${!#lists.isEmpty(reservas)}">
+  <div class="mt-5" th:if="${session.usuarioRol == 'ADMIN' and !#lists.isEmpty(reservas)}">
     <h4 class="fw-bold mb-3">Reservas registradas en memoria</h4>
     <div class="table-responsive bg-white rounded-4 shadow-sm">
       <table class="table table-hover align-middle mb-0">
-        <thead><tr><th>Nombre</th><th>Fecha</th><th>Hora</th><th>Personas</th><th>Correo</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Fecha</th><th>Hora</th><th>Personas</th><th>Correo</th><th>Motivo</th></tr></thead>
         <tbody>
           <tr th:each="r : ${reservas}">
             <td th:text="${r.nombre}"></td>
@@ -139,6 +139,15 @@
             <td th:text="${r.hora}"></td>
             <td th:text="${r.personas}"></td>
             <td th:text="${r.correo}"></td>
+            <td th:text="${r.motivo}"></td>
+            <td>
+            <form th:action="@{/reserva/eliminar/{id}(id=${r.id})}" method="post">
+              <button type="submit" class="btn btn-sm btn-outline-danger"
+                      onclick="return confirm('¿Eliminar esta reserva?')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            </td>
           </tr>
         </tbody>
       </table>

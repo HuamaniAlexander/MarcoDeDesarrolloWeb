@@ -29,6 +29,8 @@
         <li class="nav-item"><a class="nav-link fw-medium" th:classappend="${active == 'carta'} ? 'active' : 'text-secondary'" th:href="@{/carta}">Carta</a></li>
         <li class="nav-item"><a class="nav-link fw-medium" th:classappend="${active == 'promociones'} ? 'active' : 'text-secondary'" th:href="@{/promociones}">Promociones</a></li>
         <li class="nav-item"><a class="nav-link fw-medium" th:classappend="${active == 'reserva'} ? 'active' : 'text-secondary'" th:href="@{/reserva}">Reserva</a></li>
+        <li class="nav-item" th:if="${session.usuarioRol == 'ADMIN'}"><a class="nav-link fw-medium" th:classappend="${active == 'nuevo-producto'} ? 'active' : 'text-secondary'" 
+          th:href="@{/productos/nuevo}">Agregar Producto</a>
       </ul>
 <div class="d-flex align-items-center gap-3">
 

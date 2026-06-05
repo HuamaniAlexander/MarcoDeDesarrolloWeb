@@ -30,4 +30,15 @@ public class CatalogoService {
     public List<Promocion> obtenerPromociones() {
         return promocionRepository.findAll();
     }
+    public void guardarProducto(Producto producto) {
+    productoRepository.save(producto);
+}
+public void eliminarProducto(Integer id) {
+    productoRepository.deleteById(id);
+}
+    // Buscar un producto por su ID
+public Producto obtenerProductoPorId(Integer id) {
+    return productoRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado con el ID: " + id));
+}
 }

@@ -1,6 +1,7 @@
 package com.utp.lenasysabores.controller;
 
 import com.utp.lenasysabores.model.LoginForm;
+import com.utp.lenasysabores.model.Producto;
 import com.utp.lenasysabores.model.RegistroForm;
 import com.utp.lenasysabores.model.Reserva;
 import com.utp.lenasysabores.model.Usuario;
@@ -16,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -97,7 +99,17 @@ public class HomeController {
                 "mensaje",
                 "Reserva registrada correctamente para " + reserva.getNombre());
         return "redirect:/reserva";
+ 
     }
+    @PostMapping("/reserva/eliminar/{id}")
+public String eliminarReserva(@PathVariable("id") Integer id, HttpSession session) {
+    String rol = (String) session.getAttribute("usuarioRol");
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+    reservaService.eliminar(id);
+    return "redirect:/reserva";
+}
 
     // ─────────────────────────────────────────────
     // LOGIN
@@ -139,6 +151,7 @@ public class HomeController {
         session.setAttribute("usuarioId", usuario.getId());
         session.setAttribute("usuarioNombre", usuario.getNombre());
         session.setAttribute("usuarioCorreo", usuario.getCorreo());
+        session.setAttribute("usuarioRol", usuario.getRol());
 
         return "redirect:/";
     }
@@ -189,6 +202,74 @@ public class HomeController {
         return "redirect:/login";
     }
 
+    // ─────────────────────────────────────────────
+    // AGREGAR PRODUCTOS
+    // ─────────────────────────────────────────────
+   @GetMapping("/productos/nuevo")
+public String nuevoProducto(HttpSession session, Model model) {
+
+    String rol = (String) session.getAttribute("usuarioRol");
+
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+
+    model.addAttribute("producto", new Producto());
+     model.addAttribute("esEditar", false);
+
+    return "producto-form";
+}
+@PostMapping("/productos/nuevo") // ¡Misma ruta aquí!
+public String guardarProducto(@ModelAttribute("producto") Producto producto, HttpSession session) {
+    String rol = (String) session.getAttribute("usuarioRol");
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+    
+    // Aquí guardas el producto en tu base de datos
+    catalogoService.guardarProducto(producto);
+    
+    return "redirect:/carta"; 
+}
+// 1. GET: Muestra el formulario con los datos del producto elegido
+@GetMapping("/productos/editar/{id}")
+public String mostrarFormularioEditar(@PathVariable("id") Integer id, HttpSession session, Model model) {
+    String rol = (String) session.getAttribute("usuarioRol");
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+
+    // Buscamos el producto en la base de datos
+    Producto producto = catalogoService.obtenerProductoPorId(id);
+    
+    // Lo pasamos al modelo. Thymeleaf llenará los inputs automáticamente gracias a th:object
+    model.addAttribute("producto", producto);
+    model.addAttribute("esEditar", true);
+    
+    // Reutilizamos el mismo formulario HTML que usas para agregar
+    return "producto-form"; 
+}
+
+// 2. POST: Recibe el producto modificado (¡Debe incluir el ID escondido!)
+@PostMapping("/productos/editar")
+public String actualizarProducto(@ModelAttribute("producto") Producto producto, HttpSession session) {
+    String rol = (String) session.getAttribute("usuarioRol");
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+     
+    catalogoService.guardarProducto(producto);
+    return "redirect:/carta";
+}
+@PostMapping("/productos/eliminar/{id}")
+public String eliminarProducto(@PathVariable("id") Integer id, HttpSession session) {
+    String rol = (String) session.getAttribute("usuarioRol");
+    if (!"ADMIN".equals(rol)) {
+        return "redirect:/";
+    }
+    catalogoService.eliminarProducto(id);
+    return "redirect:/carta";
+}
     // ─────────────────────────────────────────────
     // CERRAR SESIÓN
     // ─────────────────────────────────────────────
